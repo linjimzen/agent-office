@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+runtime/
+*.log
+data/
+
+# 本機專屬（不公開）
+config/global-deny.json
+CLAUDE.local.md
+docs/private/
+.claude/

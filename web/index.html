@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>agent-office</title>
+  </head>
+  <body>
+    <div id="app">
+      <section id="scene-wrap">
+        <div id="scene"></div>
+        <div id="overlay-stack">
+        <div id="overlay-top">
+          <strong>agent-office</strong>
+          <span id="summary"></span>
+          <button id="btn-add-project">＋ 專案</button>
+          <button id="btn-add-agent">＋ Agent</button>
+          <button id="btn-convs">💬 對話紀錄</button>
+          <button id="btn-settings">⚙ 設定</button>
+          <button id="btn-home" title="鏡頭回到全景">🏠 全景</button>
+          <span id="conn" class="conn off">連線中…</span>
+        </div>
+        <div id="ia-panel">
+          <div class="ia-head">
+            <span class="ia-title">🤝 互動中 <span id="ia-count">：無</span></span>
+            <label class="ia-auto" title="開啟後，有新的互動出現就自動飛過去並跟隨；你一拖曳或縮放畫面就會取消"><input type="checkbox" id="ia-auto" />自動跟隨互動</label>
+          </div>
+          <div id="ia-list" hidden></div>
+        </div>
+        </div>
+        <div id="overlay-left">
+          <div id="project-list"></div>
+          <div id="agent-list"></div>
+        </div>
+        <div id="detail" hidden></div>
+        <div id="toast" hidden></div>
+      </section>
+      <div id="splitter" title="拖曳調整寬度"></div>
+      <aside id="panel">
+        <div id="tabs"></div>
+        <div id="resume-bar" hidden><span id="resume-msg"></span><button id="btn-resume" class="primary"></button></div>
+        <div id="terms"><p id="empty">還沒有 agent。按左上角「＋ Agent」建立一個，或點場景裡的小人。</p></div>
+      </aside>
+      <button id="btn-collapse" title="收合／展開終端機面板">⇥</button>
+    </div>
+
+    <dialog id="dlg-project">
+      <form method="dialog" id="form-project">
+        <h3>登錄專案</h3>
+        <label>資料夾完整路徑<input name="path" placeholder="D:\project_code\my-project" required /></label>
+        <label>顯示名稱（可留空）<input name="name" /></label>
+        <menu><button value="cancel" formnovalidate>取消</button><button value="ok" class="primary">登錄</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-agent">
+      <form method="dialog" id="form-agent">
+        <h3>建立 Agent</h3>
+        <label>專案<select name="project" required></select></label>
+        <label>角色<select name="role"></select></label>
+        <label>名稱（可留空）<input name="name" /></label>
+        <p class="hint" id="role-hint"></p>
+        <p class="hint" id="desk-hint" hidden></p>
+        <menu><button value="cancel" formnovalidate>取消</button><button value="ok" class="primary">建立</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-rename">
+      <form method="dialog" id="form-rename">
+        <h3>命名</h3>
+        <label>名稱<input name="name" maxlength="100" autocomplete="off" /></label>
+        <p class="hint" id="rename-hint"></p>
+        <p class="hint"><b>設為暱稱</b>：只在 agent-office 顯示，不動 Claude 的對話檔；留空＝清除暱稱。<br /><b>永久改名</b>：寫進 Claude 的對話（等同 /rename），<code>/resume</code> 清單與 VS Code 也會看到新名稱。</p>
+        <menu><button value="cancel" formnovalidate>取消</button><button value="nick" id="btn-nick">設為暱稱</button><button value="perm" id="btn-perm" class="primary">永久改名</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-force">
+      <form method="dialog">
+        <h3>確認已關閉，仍要喚醒？</h3>
+        <p id="force-info" class="hint"></p>
+        <p class="hint">這段對話最近 15 分鐘內有更新。如果它<b>其實還開在 VS Code 或別的終端機</b>，同時喚醒會讓兩邊寫入同一個對話檔、造成內容錯亂。請先確認那邊已經關閉。</p>
+        <menu><button value="cancel" autofocus>取消</button><button value="ok" class="danger-btn">我確認已關閉，仍要喚醒</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-settings">
+      <div class="cv-head"><h3>設定</h3><button id="st-close">關閉</button></div>
+      <div class="st-tabs"><button id="tab-deny" class="on">🛡 權限（禁止清單）</button><button id="tab-roles">🎭 角色</button></div>
+      <div id="st-deny" class="st-pane">
+        <p class="hint">這些規則會套用在<b>之後從 agent-office 啟動</b>的 agent（已在執行的 agent 不受影響）。🔒 是硬性限制，只能手動編輯 <code>config/global-deny.json</code>。</p>
+        <div id="deny-list"></div>
+        <form id="deny-form" class="st-add">
+          <input name="rule" placeholder="規則，例如 Bash(rm -rf*)" autocomplete="off" />
+          <input name="why" placeholder="原因（選填）" autocomplete="off" />
+          <button class="primary" type="submit">新增禁止</button>
+        </form>
+      </div>
+      <div id="st-roles" class="st-pane" hidden>
+        <div class="st-bar"><label>範圍<select id="role-scope"></select></label><span class="hint" id="role-path"></span></div>
+        <div class="st-split">
+          <div id="role-list"></div>
+          <form id="role-form" hidden>
+            <label>名稱（檔名，建立後不能改）<input name="name" autocomplete="off" /></label>
+            <label>用途（只影響 agent-office 的「＋ Agent」選單）<select name="kind"><option value="both">兩者皆可</option><option value="commander">指揮官（你直接指揮的 agent）</option><option value="soldier">士兵（由指揮官派工，不出現在「＋ Agent」）</option></select></label>
+            <label>描述（Claude 靠它決定何時用這個角色）<input name="description" autocomplete="off" /></label>
+            <label>可用工具（逗號分隔；留空＝繼承全部）<input name="tools" placeholder="Read, Edit, Bash" autocomplete="off" /></label>
+            <div class="st-two">
+              <label>模型（留空＝繼承）<input name="model" placeholder="inherit / sonnet / opus" autocomplete="off" /></label>
+              <label>權限模式<select name="permissionMode"><option value="">（預設）</option><option value="default">default（每次詢問）</option><option value="acceptEdits">acceptEdits（自動接受檔案修改）</option><option value="plan">plan（只規劃不動手）</option></select></label>
+            </div>
+            <label>角色指示（system prompt）<textarea name="body" rows="9"></textarea></label>
+            <p class="hint" id="role-other"></p>
+            <p class="hint">儲存會直接改寫真正的 <code>.md</code> 檔，覆蓋前自動備份到 <code>data/role-backups/</code>。不認得的欄位會原樣保留。</p>
+            <menu><button type="button" id="role-del" class="danger-btn">刪除角色…</button><span class="spacer"></span><button class="primary" type="submit">儲存</button></menu>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-remove">
+      <form method="dialog">
+        <h3 id="rm-title">睡眠或刪除 Agent</h3>
+        <p class="hint" id="rm-info">讀取中…</p>
+        <div class="choice">
+          <b>💤 睡眠</b>
+          <span id="rm-sleep-info">結束這個 session，它會變成房子裡的<strong>休眠指揮官</strong>。<strong>Claude 的對話紀錄會保留</strong>，隨時可以點它「喚醒」接回。</span>
+          <button value="keep" id="rm-keep">睡眠（保留對話紀錄）</button>
+        </div>
+        <div class="choice danger">
+          <b>徹底刪除</b>
+          <span id="rm-purge-info"></span>
+          <button value="purge" id="rm-purge" class="danger-btn">徹底刪除（無法復原）</button>
+        </div>
+        <menu><button value="cancel" formnovalidate>取消</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-convs">
+      <div class="cv-head"><h3>Claude 對話紀錄</h3><button id="cv-close">關閉</button></div>
+      <div class="cv-bar">
+        <button id="cv-pick" class="primary">選擇資料夾…</button>
+        <button id="cv-all">整台電腦</button>
+        <span id="cv-scope" class="hint"></span>
+      </div>
+      <div class="cv-bar">
+        <span id="cv-summary" class="hint"></span>
+        <span class="spacer"></span>
+        <button id="cv-register" hidden></button>
+        <button id="cv-delete" class="danger-btn" disabled>刪除選取的對話</button>
+      </div>
+      <div id="cv-body"></div>
+    </dialog>
+
+    <dialog id="dlg-folder">
+      <form method="dialog">
+        <h3>選擇資料夾</h3>
+        <div class="fb-path"><input id="fb-input" placeholder="例如 D:\project_code" /><button type="button" id="fb-go">前往</button></div>
+        <div id="fb-chips"></div>
+        <div id="fb-list"></div>
+        <menu><button value="cancel" formnovalidate>取消</button><button value="pick" id="fb-pick" class="primary">選擇這個資料夾</button></menu>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-convs-confirm">
+      <form method="dialog">
+        <h3 id="cc-title"></h3>
+        <p class="hint">這些 Claude 對話會被<b>永久刪除</b>（含它們派出去的士兵紀錄），無法復原，也無法再用 <code>claude --resume</code> 找回。</p>
+        <div id="cc-list"></div>
+        <menu><button value="cancel" id="cc-cancel" formnovalidate>取消</button><button value="purge" id="cc-ok" class="danger-btn">永久刪除</button></menu>
+      </form>
+    </dialog>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

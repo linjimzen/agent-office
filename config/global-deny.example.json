@@ -1,0 +1,145 @@
+{
+  "_說明": "通用範本。第一次啟動時，伺服器會把這份複製成 config/global-deny.json（該檔被 git 忽略，是你本機的真實規則）。所有從 UI 啟動的 agent 都套用 global-deny.json 的 deny 規則（透過 claude --settings 傳入，不改 ~/.claude/settings.json）。locked=true 的條目是硬性限制，設定介面會顯示 🔒、不能從網頁刪除，要改只能手動改檔。語法見 Claude Code 權限規則：Tool(模式)，* 為萬用字元。請把標示「請改成」的三組規則換成你自己不能碰的資料庫容器、儲存區與 port。",
+  "rules": [
+    {
+      "rule": "Bash(*your-prod-db-container*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫容器名稱：不得操作"
+    },
+    {
+      "rule": "Bash(*your-prod-db-volume*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫儲存區名稱：不得操作"
+    },
+    {
+      "rule": "Bash(*5432*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫 port：不得連線或操作"
+    },
+    {
+      "rule": "Bash(*netsh*advfirewall*)",
+      "locked": true,
+      "why": "不得修改 Windows 防火牆"
+    },
+    {
+      "rule": "Bash(*netsh*firewall*)",
+      "locked": true,
+      "why": "不得修改 Windows 防火牆"
+    },
+    {
+      "rule": "Bash(*NetFirewallRule*)",
+      "locked": true,
+      "why": "不得修改 Windows 防火牆"
+    },
+    {
+      "rule": "Bash(docker rm*)",
+      "locked": true,
+      "why": "docker 破壞性指令一律禁止，避免誤傷正在運行的服務（例如 docker rm -f $(docker ps -aq)）"
+    },
+    {
+      "rule": "Bash(docker stop*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "Bash(docker kill*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "Bash(docker restart*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "Bash(docker volume*)",
+      "locked": true,
+      "why": "同上（儲存區）"
+    },
+    {
+      "rule": "Bash(docker system*)",
+      "locked": true,
+      "why": "同上（prune 會清掉資源）"
+    },
+    {
+      "rule": "Bash(docker container*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "Bash(docker compose*down*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "Bash(docker-compose*down*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(*your-prod-db-container*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫容器名稱：不得操作"
+    },
+    {
+      "rule": "PowerShell(*your-prod-db-volume*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫儲存區名稱：不得操作"
+    },
+    {
+      "rule": "PowerShell(*5432*)",
+      "locked": true,
+      "why": "請改成你的正式資料庫 port：不得連線或操作"
+    },
+    {
+      "rule": "PowerShell(*netsh*)",
+      "locked": true,
+      "why": "不得修改 Windows 防火牆"
+    },
+    {
+      "rule": "PowerShell(*NetFirewallRule*)",
+      "locked": true,
+      "why": "不得修改 Windows 防火牆"
+    },
+    {
+      "rule": "PowerShell(docker rm*)",
+      "locked": true,
+      "why": "docker 破壞性指令一律禁止"
+    },
+    {
+      "rule": "PowerShell(docker stop*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker kill*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker restart*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker volume*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker system*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker container*)",
+      "locked": true,
+      "why": "同上"
+    },
+    {
+      "rule": "PowerShell(docker compose*down*)",
+      "locked": true,
+      "why": "同上"
+    }
+  ]
+}
