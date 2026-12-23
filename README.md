@@ -7,6 +7,17 @@
 - subagent 會以小人（士兵）出現在主 agent 旁邊；agent 之間互動、跨專案呼叫，畫面上會走動並連線。
 - 全部只在你的電腦上跑，伺服器只聽 `127.0.0.1`，不會對外開放。
 
+![園區全景：三個專案、中央廣場、有人等你決定的房子外牆會顯示提示](docs/images/01-overview.png)
+
+<table>
+<tr>
+<td><img src="docs/images/02-house-exterior.png" alt="房子外觀：有 agent 等你決定時，外牆顯示「1 個等你決定」" /></td>
+<td><img src="docs/images/03-interior.png" alt="房子室內：每個 agent 一張桌子，工作中坐在桌前" /></td>
+</tr>
+</table>
+
+> 截圖是用假資料產生的示範（專案與人物名稱都是虛構）。想自己重拍可執行 `node scripts/demo-screenshots.js`。
+
 靈感來自 [Let's Claude Office](https://www.letswrite.tw/lets-claude-office/)。
 
 ## 需要什麼
